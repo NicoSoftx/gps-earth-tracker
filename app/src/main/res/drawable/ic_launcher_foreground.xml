@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Globe / Radar rings -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,28 A26,26 0 1,0 54,80 A26,26 0 1,0 54,28 Z"
+        android:strokeWidth="2.5"
+        android:strokeColor="#38BDF8" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,54 L80,54 M54,28 L54,80"
+        android:strokeWidth="1.8"
+        android:strokeColor="#1E88B8" />
+    <!-- Location Pin -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M54,32 C46.27,32 40,38.27 40,46 C40,56.5 54,72 54,72 C54,72 68,56.5 68,46 C68,38.27 61.73,32 54,32 Z" />
+    <path
+        android:fillColor="#0B1F2A"
+        android:pathData="M54,41 A5,5 0 1,0 54,51 A5,5 0 1,0 54,41 Z" />
+</vector>

@@ -388,7 +388,7 @@ class GpsTrackingService : Service() {
 
         return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle("GPS Earth Tracker activo")
+            .setContentTitle("GPS Earth Tracker • ${currentConfig.displayName}")
             .setContentText(contentText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
             .setOngoing(true)

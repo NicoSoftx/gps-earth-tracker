@@ -243,7 +243,7 @@ fun MonitorScreen(
                 icon = Icons.Default.BatteryChargingFull,
                 title = "Batería",
                 primaryValue = if (telemetry.batteryPercent >= 0) "${telemetry.batteryPercent}%" else "--%",
-                secondaryValue = "ID: ${config.deviceId}",
+                secondaryValue = config.displayName,
                 accent = EmeraldAccent
             )
             val timeFormatted = if (telemetry.timestampEpochMs > 0L) {
@@ -298,12 +298,12 @@ private fun ServiceControlCard(
                     )
                     Column {
                         Text(
-                            text = if (state.isServiceRunning) "Servicio GPS activo" else "Servicio detenido",
+                            text = if (state.isServiceRunning) "Servicio GPS activo • ${config.displayName}" else "Servicio detenido • ${config.displayName}",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Campos activos: ${config.enabledFields.size} • Envío cada ${config.apiSendIntervalSec}s (${config.payloadFormat.displayName})",
+                            text = "ID: ${config.deviceId} • ${config.enabledFields.size} campos • cada ${config.apiSendIntervalSec}s (${config.payloadFormat.displayName})",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )

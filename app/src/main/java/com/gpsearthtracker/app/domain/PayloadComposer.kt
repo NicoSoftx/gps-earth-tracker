@@ -56,6 +56,7 @@ object PayloadComposer {
                 GpsField.SATELLITES_VISIBLE -> telemetry.satellitesVisible
                 GpsField.BATTERY_LEVEL -> telemetry.batteryPercent
                 GpsField.DEVICE_ID -> config.deviceId
+                GpsField.DEVICE_ALIAS -> config.deviceAlias
             }
             entries.add(key to value)
         }
@@ -126,7 +127,7 @@ object PayloadComposer {
         config: TrackerConfig
     ): String {
         val pairs = extractSelectedEntries(telemetry, config)
-        val name = escapeXml(config.deviceId.ifBlank { "GPS Tracker" })
+        val name = escapeXml(config.displayName)
         val coords = String.format(
             Locale.US,
             "%.7f,%.7f,%.2f",

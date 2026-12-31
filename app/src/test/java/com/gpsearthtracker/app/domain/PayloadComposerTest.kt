@@ -101,4 +101,26 @@ class PayloadComposerTest {
         val dist = PayloadComposer.distanceMeters(0.0, 0.0, 1.0, 0.0)
         assertTrue(dist in 111_000.0..111_400.0)
     }
+
+    @Test
+    fun compose_includesDeviceAliasWithDefaultAndCustomKeyAndKmlName() {
+        val defaultKeyConfig = TrackerConfig(
+            deviceId = "dev-09",
+            deviceAlias = "Camioneta Norte",
+            payloadFormat = PayloadFormat.JSON,
+            enabledFields = setOf(GpsField.LATITUDE, GpsField.DEVICE_ID, GpsField.DEVICE_ALIAS)
+        )
+        val json = PayloadComposer.compose(sampleTelemetry, defaultKeyConfig, pretty = false)
+        assertTrue(json.contains("\"alias\": \"Camioneta Norte\""))
+        assertTrue(json.contains("\"device_id\": \"dev-09\""))
+
+        val customKeyConfig = defaultKeyConfig.copy(
+            payloadFormat = PayloadFormat.KML_GOOGLE_EARTH,
+            customKeyNames = mapOf(GpsField.DEVICE_ALIAS to "nombre_portal")
+        )
+        val kml = PayloadComposer.compose(sampleTelemetry, customKeyConfig)
+        assertTrue(kml.contains("<name>Camioneta Norte</name>"))
+        assertTrue(kml.contains("<Data name=\"nombre_portal\">"))
+        assertTrue(kml.contains("<value>Camioneta Norte</value>"))
+    }
 }

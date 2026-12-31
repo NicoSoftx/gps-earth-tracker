@@ -149,7 +149,7 @@ fun HistoryEarthScreen(
                         onClick = {
                             GoogleEarthHelper.exportAndShareTrackKml(
                                 context = context,
-                                deviceId = config.deviceId,
+                                deviceId = config.displayName,
                                 telemetry = state.telemetry,
                                 trackPoints = state.trackPoints
                             )

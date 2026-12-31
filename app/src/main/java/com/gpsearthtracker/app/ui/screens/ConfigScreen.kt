@@ -78,6 +78,7 @@ fun ConfigScreen(
     onAuthHeaderNameChange: (String) -> Unit,
     onAuthHeaderValueChange: (String) -> Unit,
     onDeviceIdChange: (String) -> Unit,
+    onDeviceAliasChange: (String) -> Unit,
     onGpsIntervalChange: (Int) -> Unit,
     onMinDistanceChange: (Float) -> Unit,
     onApiSendIntervalChange: (Int) -> Unit,
@@ -148,9 +149,19 @@ fun ConfigScreen(
                 }
 
                 OutlinedTextField(
+                    value = config.deviceAlias,
+                    onValueChange = onDeviceAliasChange,
+                    label = { Text("Alias / Nombre en el portal o mapa") },
+                    placeholder = { Text("Ej. Camioneta 01, Ruta Norte...") },
+                    supportingText = { Text("Nombre visible para identificar este dispositivo en el mapa") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
                     value = config.deviceId,
                     onValueChange = onDeviceIdChange,
-                    label = { Text("ID del dispositivo (device_id)") },
+                    label = { Text("ID técnico del dispositivo (device_id)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )

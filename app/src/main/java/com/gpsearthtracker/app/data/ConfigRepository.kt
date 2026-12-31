@@ -33,6 +33,7 @@ class ConfigRepository(private val context: Context) {
         val AUTH_HEADER_NAME = stringPreferencesKey("auth_header_name")
         val AUTH_HEADER_VALUE = stringPreferencesKey("auth_header_value")
         val DEVICE_ID = stringPreferencesKey("device_id")
+        val DEVICE_ALIAS = stringPreferencesKey("device_alias")
         val GPS_INTERVAL_SEC = intPreferencesKey("gps_interval_sec")
         val GPS_MIN_DISTANCE_M = floatPreferencesKey("gps_min_distance_m")
         val API_SEND_INTERVAL_SEC = intPreferencesKey("api_send_interval_sec")
@@ -45,9 +46,16 @@ class ConfigRepository(private val context: Context) {
     val configFlow: Flow<TrackerConfig> = context.trackerDataStore.data.map { prefs ->
         val defaultConfig = TrackerConfig()
 
-        val enabledSet = prefs[Keys.ENABLED_FIELDS]?.mapNotNull { name ->
+        val storedEnabledSet = prefs[Keys.ENABLED_FIELDS]?.mapNotNull { name ->
             runCatching { GpsField.valueOf(name) }.getOrNull()
-        }?.toSet() ?: defaultConfig.enabledFields
+        }?.toSet()
+
+        // Si el usuario viene de v1.0.0 (donde aún no existía DEVICE_ALIAS), activarlo por defecto la primera vez
+        val enabledSet = when {
+            storedEnabledSet == null -> defaultConfig.enabledFields
+            prefs[Keys.DEVICE_ALIAS] == null -> storedEnabledSet + GpsField.DEVICE_ALIAS
+            else -> storedEnabledSet
+        }
 
         val customKeys = buildMap {
             for (field in GpsField.entries) {
@@ -73,6 +81,7 @@ class ConfigRepository(private val context: Context) {
             authHeaderName = prefs[Keys.AUTH_HEADER_NAME] ?: defaultConfig.authHeaderName,
             authHeaderValue = prefs[Keys.AUTH_HEADER_VALUE] ?: defaultConfig.authHeaderValue,
             deviceId = prefs[Keys.DEVICE_ID] ?: defaultConfig.deviceId,
+            deviceAlias = prefs[Keys.DEVICE_ALIAS] ?: defaultConfig.deviceAlias,
             gpsIntervalSec = (prefs[Keys.GPS_INTERVAL_SEC] ?: defaultConfig.gpsIntervalSec).coerceIn(1, 300),
             gpsMinDistanceMeters = (prefs[Keys.GPS_MIN_DISTANCE_M] ?: defaultConfig.gpsMinDistanceMeters).coerceIn(0f, 1000f),
             apiSendIntervalSec = (prefs[Keys.API_SEND_INTERVAL_SEC] ?: defaultConfig.apiSendIntervalSec).coerceIn(2, 600),
@@ -92,6 +101,7 @@ class ConfigRepository(private val context: Context) {
             prefs[Keys.AUTH_HEADER_NAME] = config.authHeaderName
             prefs[Keys.AUTH_HEADER_VALUE] = config.authHeaderValue
             prefs[Keys.DEVICE_ID] = config.deviceId
+            prefs[Keys.DEVICE_ALIAS] = config.deviceAlias
             prefs[Keys.GPS_INTERVAL_SEC] = config.gpsIntervalSec
             prefs[Keys.GPS_MIN_DISTANCE_M] = config.gpsMinDistanceMeters
             prefs[Keys.API_SEND_INTERVAL_SEC] = config.apiSendIntervalSec

@@ -202,6 +202,7 @@ private fun GpsEarthTrackerApp(viewModel: MainViewModel) {
                     onAuthHeaderNameChange = viewModel::updateAuthHeaderName,
                     onAuthHeaderValueChange = viewModel::updateAuthHeaderValue,
                     onDeviceIdChange = viewModel::updateDeviceId,
+                    onDeviceAliasChange = viewModel::updateDeviceAlias,
                     onGpsIntervalChange = viewModel::updateGpsInterval,
                     onMinDistanceChange = viewModel::updateMinDistance,
                     onApiSendIntervalChange = viewModel::updateApiSendInterval,

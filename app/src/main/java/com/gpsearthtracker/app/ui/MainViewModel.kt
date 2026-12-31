@@ -111,6 +111,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun updateAuthHeaderName(name: String) = updateDraft { it.copy(authHeaderName = name) }
     fun updateAuthHeaderValue(value: String) = updateDraft { it.copy(authHeaderValue = value) }
     fun updateDeviceId(id: String) = updateDraft { it.copy(deviceId = id) }
+    fun updateDeviceAlias(alias: String) = updateDraft { it.copy(deviceAlias = alias) }
     fun updateGpsInterval(sec: Int) = updateDraft { it.copy(gpsIntervalSec = sec.coerceIn(1, 300)) }
     fun updateMinDistance(meters: Float) = updateDraft { it.copy(gpsMinDistanceMeters = meters.coerceIn(0f, 1000f)) }
     fun updateApiSendInterval(sec: Int) = updateDraft { it.copy(apiSendIntervalSec = sec.coerceIn(2, 600)) }

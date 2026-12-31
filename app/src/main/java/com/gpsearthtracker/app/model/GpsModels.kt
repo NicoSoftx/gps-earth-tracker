@@ -60,14 +60,15 @@ enum class GpsField(
     SATELLITES_USED("Satélites en uso", "Cantidad de satélites usados en el cálculo", "satellites_used", true),
     SATELLITES_VISIBLE("Satélites visibles", "Cantidad total de satélites detectados", "satellites_visible", false),
     BATTERY_LEVEL("Nivel de batería (%)", "Porcentaje actual de batería del teléfono", "battery", false),
-    DEVICE_ID("ID del dispositivo", "Identificador configurable del celular", "device_id", true);
+    DEVICE_ID("ID del dispositivo", "Identificador técnico configurable del celular", "device_id", true),
+    DEVICE_ALIAS("Alias / Nombre en mapa", "Nombre visible del dispositivo en el portal o mapa", "alias", true);
 
     companion object {
         val defaultEnabledSet: Set<GpsField>
             get() = entries.filter { it.defaultEnabled }.toSet()
 
         val basicEarthSet: Set<GpsField>
-            get() = setOf(LATITUDE, LONGITUDE, ALTITUDE, SPEED_KMH, BEARING, TIMESTAMP_ISO, DEVICE_ID)
+            get() = setOf(LATITUDE, LONGITUDE, ALTITUDE, SPEED_KMH, BEARING, TIMESTAMP_ISO, DEVICE_ID, DEVICE_ALIAS)
     }
 }
 
@@ -99,6 +100,7 @@ data class TrackerConfig(
     val authHeaderName: String = "Authorization",
     val authHeaderValue: String = "",
     val deviceId: String = "android-gps-01",
+    val deviceAlias: String = "Mi Dispositivo",
     val gpsIntervalSec: Int = 5,
     val gpsMinDistanceMeters: Float = 0f,
     val apiSendIntervalSec: Int = 10,
@@ -106,6 +108,8 @@ data class TrackerConfig(
     val enabledFields: Set<GpsField> = GpsField.defaultEnabledSet,
     val customKeyNames: Map<GpsField, String> = emptyMap()
 ) {
+    val displayName: String
+        get() = deviceAlias.trim().ifEmpty { deviceId.trim().ifEmpty { "GPS Tracker" } }
     fun keyFor(field: GpsField): String {
         val custom = customKeyNames[field]?.trim()
         return if (!custom.isNullOrEmpty()) custom else field.defaultKey

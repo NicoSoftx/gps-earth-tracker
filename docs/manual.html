@@ -330,7 +330,8 @@
             <tr><td><strong>Satélites en uso</strong></td><td class="mono">satellites_used</td><td style="color:var(--success)">Sí</td><td class="muted">Satélites usados en el fix</td></tr>
             <tr><td><strong>Satélites visibles</strong></td><td class="mono">satellites_visible</td><td class="muted">No</td><td class="muted">Satélites detectados en el cielo</td></tr>
             <tr><td><strong>Nivel de batería (%)</strong></td><td class="mono">battery</td><td class="muted">No</td><td class="muted">Carga actual del teléfono</td></tr>
-            <tr><td><strong>ID del dispositivo</strong></td><td class="mono">device_id</td><td style="color:var(--success)">Sí</td><td class="muted">Identificador editable</td></tr>
+            <tr><td><strong>ID del dispositivo</strong></td><td class="mono">device_id</td><td style="color:var(--success)">Sí</td><td class="muted">Identificador técnico editable</td></tr>
+            <tr><td><strong>Alias / Nombre en mapa</strong></td><td class="mono">alias</td><td style="color:var(--success)">Sí</td><td class="muted">Nombre visible para identificar el dispositivo en el portal o mapa</td></tr>
           </tbody>
         </table>
       </div>
@@ -424,9 +425,12 @@
       timestamp: "2026-12-31T12:45:00Z",
       satellites_used: 12,
       battery: 84,
-      device_id: "android-gps-01"
+      device_id: "android-gps-01",
+      alias: "Camioneta Norte"
     };
     const fields = [
+      { id: "alias", label: "Alias / Nombre", key: "alias", on: true },
+      { id: "device_id", label: "ID dispositivo", key: "device_id", on: true },
       { id: "latitude", label: "Latitud", key: "latitude", on: true },
       { id: "longitude", label: "Longitud", key: "longitude", on: true },
       { id: "altitude", label: "Altitud (m)", key: "altitude", on: true },
@@ -435,8 +439,7 @@
       { id: "accuracy", label: "Precisión (m)", key: "accuracy", on: true },
       { id: "timestamp", label: "Fecha ISO", key: "timestamp", on: true },
       { id: "satellites_used", label: "Satélites en uso", key: "satellites_used", on: true },
-      { id: "battery", label: "Batería (%)", key: "battery", on: false },
-      { id: "device_id", label: "ID dispositivo", key: "device_id", on: true }
+      { id: "battery", label: "Batería (%)", key: "battery", on: false }
     ];
     let currentFormat = "JSON";
 

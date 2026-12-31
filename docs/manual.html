@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual de Funcionamiento — GPS Earth Tracker</title>
+  <style>
+    :root {
+      --background: #09131b;
+      --card: #11212e;
+      --border: #233e54;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #a7f3d0;
+      --primary: #38bdf8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --chart-1: #38bdf8;
+      --chart-2: #818cf8;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc;
+        --card: #ffffff;
+        --border: #cbd5e1;
+        --foreground: #0f172a;
+        --muted-foreground: #475569;
+        --code-foreground: #065f46;
+        --primary: #0284c7;
+        --success: #059669;
+        --warning: #d97706;
+        --chart-1: #0284c7;
+        --chart-2: #4f46e5;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .subcard { background: var(--background); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .subcard.warn { border-color: color-mix(in srgb, var(--warning) 55%, var(--border)); }
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
+    .badge-warn { background: color-mix(in srgb, var(--warning) 16%, transparent); color: var(--warning); }
+    h1 { margin: 10px 0 6px; font-size: 22px; line-height: 1.25; }
+    h2 { margin: 0 0 6px; font-size: 18px; }
+    p { margin: 0 0 10px; }
+    p:last-child { margin-bottom: 0; }
+    .muted { color: var(--muted-foreground); }
+    .small { font-size: 12.5px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--code-foreground); font-size: 12px; }
+    nav { display: flex; gap: 8px; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; margin-top: 12px; }
+    nav a { font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); text-decoration: none; }
+    nav a:hover { border-color: var(--primary); }
+    .svg-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--background); padding: 10px; margin: 12px 0; }
+    .svg-box { width: 100%; height: auto; display: block; }
+    .svg-box text { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    .svg-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @keyframes dashFlow { to { stroke-dashoffset: -24; } }
+    .flow-line { stroke-dasharray: 6 6; animation: dashFlow 1.2s linear infinite; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
+    ul { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin-top: 14px; }
+    th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    th { background: var(--background); color: var(--muted-foreground); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .fmt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+    .fmt-btn { font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); cursor: pointer; }
+    .fmt-btn.active { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); font-weight: 700; }
+    .sim-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--background); margin-bottom: 6px; }
+    .sim-row input[type="text"] { flex: 1; min-width: 0; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); font-family: ui-monospace, monospace; font-size: 12px; }
+    pre { margin: 8px 0 0; padding: 14px; border-radius: 12px; background: var(--background); border: 1px solid var(--border); color: var(--code-foreground); font-family: ui-monospace, monospace; font-size: 12px; overflow-x: auto; white-space: pre; line-height: 1.5; }
+    .stack { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="card">
+      <span class="badge">Manual técnico y de usuario · Android (Kotlin + Compose)</span>
+      <h1>GPS Earth Tracker — Cómo funciona paso a paso</h1>
+      <p class="muted">Guía visual con diagramas SVG sobre la captura de datos GPS en segundo plano, la composición de paquetes hacia tu API, las zonas de previsualización y la explicación transparente de cada botón y extra incluido.</p>
+      <nav>
+        <a href="#flujo-svg">1. Flujo GPS → API</a>
+        <a href="#segundo-plano">2. Servicio 2.º plano</a>
+        <a href="#configuracion">3. Configuración y paquetes</a>
+        <a href="#simulador">4. Simulador en vivo</a>
+        <a href="#previsualizacion">5. Dónde se previsualiza</a>
+        <a href="#extras-earth">6. Google Earth y extras</a>
+      </nav>
+    </header>
+
+    <section id="flujo-svg" class="card">
+      <h2>1. Arquitectura general: cómo salen los datos del GPS hacia tu API</h2>
+      <p class="muted">Recorrido exacto de cada dato desde los satélites hasta tu servidor externo.</p>
+
+      <div class="svg-wrap">
+        <svg class="svg-box" style="min-width:760px" viewBox="0 0 920 300" role="img" aria-label="Flujo de datos GPS desde satélites hasta la API externa">
+          <defs>
+            <marker id="arrowPrimary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+            </marker>
+            <marker id="arrowSuccess" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--success)" />
+            </marker>
+            <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+            </marker>
+          </defs>
+
+          <rect x="135" y="12" width="540" height="276" rx="16" fill="var(--card)" fill-opacity="0.5" stroke="var(--border)" stroke-dasharray="6 4" stroke-width="1.5" />
+          <text x="150" y="34" font-size="12" font-weight="700" fill="var(--muted-foreground)">DISPOSITIVO ANDROID (GPS Earth Tracker)</text>
+
+          <rect x="12" y="70" width="104" height="118" rx="12" fill="var(--card)" stroke="var(--chart-1)" stroke-width="1.8" />
+          <circle cx="64" cy="100" r="14" fill="var(--chart-1)" fill-opacity="0.18" stroke="var(--chart-1)" stroke-width="1.5" />
+          <path d="M55 91 L73 109 M59 95 L69 85 M59 115 L69 105" stroke="var(--chart-1)" stroke-width="2" stroke-linecap="round" />
+          <text x="64" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Satélites</text>
+          <text x="64" y="152" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">GNSS / GPS</text>
+          <text x="64" y="170" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Lat, Lon, Alt</text>
+
+          <line x1="116" y1="129" x2="152" y2="129" stroke="var(--primary)" stroke-width="2.2" class="flow-line" marker-end="url(#arrowPrimary)" />
+
+          <rect x="156" y="58" width="144" height="142" rx="12" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8" />
+          <text x="228" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">1. Sensores nativos</text>
+          <text x="228" y="102" text-anchor="middle" font-size="12" fill="var(--foreground)">LocationManager</text>
+          <text x="228" y="120" text-anchor="middle" font-size="12" fill="var(--foreground)">GnssStatus</text>
+          <text x="228" y="138" text-anchor="middle" font-size="12" fill="var(--foreground)">BatteryManager</text>
+          <rect x="168" y="154" width="120" height="32" rx="6" fill="var(--background)" stroke="var(--border)" />
+          <text x="228" y="174" text-anchor="middle" font-size="12" class="svg-mono" fill="var(--muted-foreground)">GpsTelemetry</text>
+
+          <line x1="300" y1="129" x2="334" y2="129" stroke="var(--primary)" stroke-width="2.2" class="flow-line" marker-end="url(#arrowPrimary)" />
+
+          <rect x="338" y="52" width="160" height="154" rx="12" fill="var(--card)" stroke="var(--success)" stroke-width="1.8" />
+          <text x="418" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">2. Servicio + Compositor</text>
+          <text x="418" y="96" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">GpsTrackingService</text>
+          <text x="418" y="114" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Corre en 2.º plano</text>
+          <line x1="354" y1="126" x2="482" y2="126" stroke="var(--border)" />
+          <text x="418" y="146" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">PayloadComposer</text>
+          <text x="418" y="164" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Filtra 15 campos</text>
+          <text x="418" y="182" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Renombra claves</text>
+          <text x="418" y="198" text-anchor="middle" font-size="12" fill="var(--primary)">JSON / URL / KML</text>
+
+          <line x1="498" y1="129" x2="528" y2="129" stroke="var(--success)" stroke-width="2.2" class="flow-line" marker-end="url(#arrowSuccess)" />
+
+          <rect x="532" y="58" width="130" height="142" rx="12" fill="var(--card)" stroke="var(--chart-2)" stroke-width="1.8" />
+          <text x="597" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-2)">3. Cliente HTTP</text>
+          <text x="597" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">GpsApiClient</text>
+          <text x="597" y="120" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">OkHttp 4.12</text>
+          <text x="597" y="142" text-anchor="middle" font-size="12" class="svg-mono" fill="var(--foreground)">POST/PUT/GET</text>
+          <text x="597" y="162" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">+ Header Auth</text>
+          <text x="597" y="182" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Timeout 15s</text>
+
+          <rect x="156" y="224" width="244" height="50" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="278" y="245" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">Interfaz Compose + TrackingStateStore</text>
+          <text x="278" y="263" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Monitor en vivo · Ruta 2D · Logs HTTP</text>
+
+          <rect x="416" y="224" width="246" height="50" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="539" y="245" text-anchor="middle" font-size="12" font-weight="600" fill="var(--foreground)">ConfigRepository (DataStore)</text>
+          <text x="539" y="263" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Guarda URL, campos, claves e intervalos</text>
+
+          <line x1="375" y1="206" x2="375" y2="222" stroke="var(--muted-foreground)" stroke-width="1.6" marker-end="url(#arrowMuted)" />
+          <line x1="455" y1="222" x2="455" y2="206" stroke="var(--muted-foreground)" stroke-width="1.6" marker-end="url(#arrowMuted)" />
+
+          <line x1="662" y1="115" x2="726" y2="115" stroke="var(--success)" stroke-width="2.5" class="flow-line" marker-end="url(#arrowSuccess)" />
+          <text x="694" y="104" text-anchor="middle" font-size="12" font-weight="600" fill="var(--success)">HTTPS</text>
+
+          <line x1="726" y1="148" x2="662" y2="148" stroke="var(--muted-foreground)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowMuted)" />
+          <text x="694" y="166" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">200 OK</text>
+
+          <rect x="730" y="42" width="178" height="214" rx="14" fill="var(--card)" stroke="var(--warning)" stroke-width="2" />
+          <text x="819" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warning)">4. TU API EXTERNA</text>
+          <text x="819" y="92" text-anchor="middle" font-size="12" fill="var(--foreground)">Recibe el paquete</text>
+          <text x="819" y="110" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">JSON / Params / KML</text>
+
+          <line x1="748" y1="126" x2="890" y2="126" stroke="var(--border)" />
+
+          <rect x="748" y="142" width="142" height="94" rx="10" fill="var(--background)" stroke="var(--border)" />
+          <text x="819" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Tu Mapa / Servidor</text>
+          <text x="819" y="186" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Almacena coordenadas</text>
+          <text x="819" y="204" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">y grafica tu posición</text>
+          <text x="819" y="222" text-anchor="middle" font-size="12" fill="var(--primary)">en Google Earth</text>
+        </svg>
+      </div>
+
+      <div class="grid-3 small">
+        <div class="subcard">
+          <strong style="color:var(--primary)">Sin depender de Google Play</strong>
+          <p class="muted" style="margin-top:6px">Usa el sensor nativo <code>LocationManager</code> + <code>GnssStatus</code> directamente del sistema Android, exponiendo satélites en uso/visibles en cualquier celular.</p>
+        </div>
+        <div class="subcard">
+          <strong style="color:var(--success)">Prioridad inteligente GPS vs Red</strong>
+          <p class="muted" style="margin-top:6px">Usa red móvil/Wi-Fi solo al inicio para tener señal rápida en interiores; si hay GPS reciente (&lt;15 s), ignora lecturas de red menos precisas.</p>
+        </div>
+        <div class="subcard">
+          <strong style="color:var(--warning)">Cambios en caliente</strong>
+          <p class="muted" style="margin-top:6px">El servicio escucha a <code>ConfigRepository</code> en tiempo real: cualquier cambio en Config API se aplica sin reiniciar el servicio.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="segundo-plano" class="card">
+      <h2>2. Cómo trabaja el servicio en segundo plano</h2>
+      <p class="muted">Para evitar que Android cierre la app al apagar la pantalla, corre como un <strong>Foreground Service de ubicación</strong> (<code>GpsTrackingService</code>) con notificación persistente.</p>
+
+      <div class="svg-wrap">
+        <svg class="svg-box" style="min-width:700px" viewBox="0 0 820 220" role="img" aria-label="Ciclo de vida del servicio GPS en segundo plano">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+            </marker>
+          </defs>
+          <rect x="14" y="28" width="168" height="164" rx="12" fill="var(--card)" stroke="var(--primary)" stroke-width="1.6" />
+          <text x="98" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">Al tocar "Iniciar"</text>
+          <text x="98" y="78" text-anchor="middle" font-size="12" fill="var(--foreground)">1. Valida permiso GPS</text>
+          <text x="98" y="100" text-anchor="middle" font-size="12" fill="var(--foreground)">2. Lanza Foreground</text>
+          <text x="98" y="118" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">(tipo location)</text>
+          <text x="98" y="142" text-anchor="middle" font-size="12" fill="var(--foreground)">3. Muestra notificación</text>
+          <text x="98" y="160" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">con botón "Detener"</text>
+
+          <line x1="182" y1="110" x2="220" y2="110" stroke="var(--primary)" stroke-width="2" class="flow-line" marker-end="url(#arr2)" />
+
+          <rect x="224" y="28" width="210" height="164" rx="12" fill="var(--card)" stroke="var(--success)" stroke-width="1.6" />
+          <text x="329" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">Bucle continuo en 2.º plano</text>
+          <text x="329" y="78" text-anchor="middle" font-size="12" fill="var(--foreground)">Cada "GPS (seg)" y "Dist. mín":</text>
+          <text x="329" y="100" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">• Recibe nueva coordenada</text>
+          <text x="329" y="120" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">• Actualiza notificación viva</text>
+          <text x="329" y="140" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">• Suma distancia si ≥ 1.5 m</text>
+          <text x="329" y="160" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">• Funciona con pantalla apagada</text>
+
+          <line x1="434" y1="110" x2="472" y2="110" stroke="var(--primary)" stroke-width="2" class="flow-line" marker-end="url(#arr2)" />
+
+          <rect x="476" y="28" width="168" height="164" rx="12" fill="var(--card)" stroke="var(--chart-2)" stroke-width="1.6" />
+          <text x="560" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--chart-2)">Reloj de envío API</text>
+          <text x="560" y="80" text-anchor="middle" font-size="12" fill="var(--foreground)">¿Pasó "Envío API</text>
+          <text x="560" y="98" text-anchor="middle" font-size="12" fill="var(--foreground)">(seg)" desde el</text>
+          <text x="560" y="116" text-anchor="middle" font-size="12" fill="var(--foreground)">último paquete?</text>
+          <text x="560" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="var(--success)">SÍ → Compone y envía</text>
+          <text x="560" y="166" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">NO → Solo muestra UI</text>
+
+          <line x1="644" y1="110" x2="676" y2="110" stroke="var(--primary)" stroke-width="2" class="flow-line" marker-end="url(#arr2)" />
+
+          <rect x="680" y="28" width="126" height="164" rx="12" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6" />
+          <text x="743" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--warning)">Al detener</text>
+          <text x="743" y="84" text-anchor="middle" font-size="12" fill="var(--foreground)">Desde la app o</text>
+          <text x="743" y="102" text-anchor="middle" font-size="12" fill="var(--foreground)">notificación:</text>
+          <text x="743" y="130" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Libera GPS,</text>
+          <text x="743" y="148" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">quita aviso y</text>
+          <text x="743" y="166" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">ahorra batería</text>
+        </svg>
+      </div>
+    </section>
+
+    <section id="configuracion" class="card">
+      <h2>3. Cómo se configura y cómo se arman los paquetes</h2>
+      <p class="muted">En la pestaña <strong>Config API</strong> defines el destino HTTP, la frecuencia, qué elementos GPS se envían y el nombre exacto de cada clave.</p>
+
+      <div class="svg-wrap">
+        <svg class="svg-box" style="min-width:720px" viewBox="0 0 840 245" role="img" aria-label="Diagrama del compositor de paquetes GPS">
+          <defs>
+            <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+            </marker>
+          </defs>
+          <rect x="14" y="20" width="210" height="205" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.6" />
+          <text x="119" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="var(--foreground)">Datos crudos (15 campos)</text>
+          <text x="30" y="70" font-size="12" class="svg-mono" fill="var(--success)">☑ latitude  → "lat"</text>
+          <text x="30" y="92" font-size="12" class="svg-mono" fill="var(--success)">☑ longitude → "lng"</text>
+          <text x="30" y="114" font-size="12" class="svg-mono" fill="var(--success)">☑ speed_kmh → "vel"</text>
+          <text x="30" y="136" font-size="12" class="svg-mono" fill="var(--muted-foreground)">☐ altitude  (omitido)</text>
+          <text x="30" y="158" font-size="12" class="svg-mono" fill="var(--muted-foreground)">☐ battery   (omitido)</text>
+          <text x="30" y="180" font-size="12" class="svg-mono" fill="var(--success)">☑ timestamp → "fecha"</text>
+          <text x="30" y="204" font-size="12" fill="var(--muted-foreground)">+ 9 campos configurables</text>
+
+          <line x1="224" y1="122" x2="266" y2="122" stroke="var(--primary)" stroke-width="2.2" class="flow-line" marker-end="url(#arr3)" />
+
+          <rect x="270" y="54" width="186" height="136" rx="12" fill="var(--card)" stroke="var(--primary)" stroke-width="2" />
+          <text x="363" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="var(--primary)">PayloadComposer</text>
+          <text x="363" y="104" text-anchor="middle" font-size="12" fill="var(--foreground)">1. Filtra activos</text>
+          <text x="363" y="126" text-anchor="middle" font-size="12" fill="var(--foreground)">2. Aplica clave propia</text>
+          <text x="363" y="148" text-anchor="middle" font-size="12" fill="var(--foreground)">3. Redondea y escapa</text>
+          <text x="363" y="170" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">4. Serializa formato</text>
+
+          <line x1="456" y1="90" x2="516" y2="52" stroke="var(--primary)" stroke-width="1.8" marker-end="url(#arr3)" />
+          <line x1="456" y1="122" x2="516" y2="122" stroke="var(--primary)" stroke-width="1.8" marker-end="url(#arr3)" />
+          <line x1="456" y1="154" x2="516" y2="192" stroke="var(--primary)" stroke-width="1.8" marker-end="url(#arr3)" />
+
+          <rect x="520" y="16" width="306" height="64" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.6" />
+          <text x="534" y="38" font-size="12" font-weight="700" fill="var(--success)">JSON (POST / PUT · application/json)</text>
+          <text x="534" y="60" font-size="12" class="svg-mono" fill="var(--foreground)">{"lat":4.7109,"lng":-74.072,"vel":36}</text>
+
+          <rect x="520" y="90" width="306" height="64" rx="10" fill="var(--card)" stroke="var(--chart-2)" stroke-width="1.6" />
+          <text x="534" y="112" font-size="12" font-weight="700" fill="var(--chart-2)">Parámetros URL (GET o form-urlencoded)</text>
+          <text x="534" y="134" font-size="12" class="svg-mono" fill="var(--foreground)">?lat=4.7109&amp;lng=-74.072&amp;vel=36</text>
+
+          <rect x="520" y="164" width="306" height="64" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6" />
+          <text x="534" y="186" font-size="12" font-weight="700" fill="var(--warning)">KML XML (Google Earth · kml+xml)</text>
+          <text x="534" y="208" font-size="12" class="svg-mono" fill="var(--foreground)">&lt;Placemark&gt;&lt;Point&gt;-74.07,4.71,2640</text>
+        </svg>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Elemento GPS</th><th>Clave por defecto</th><th>Activo inicial</th><th>Qué envía</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Latitud</strong></td><td class="mono">latitude</td><td style="color:var(--success)">Sí</td><td class="muted">Grados decimales WGS84 (7 decimales)</td></tr>
+            <tr><td><strong>Longitud</strong></td><td class="mono">longitude</td><td style="color:var(--success)">Sí</td><td class="muted">Grados decimales WGS84 (7 decimales)</td></tr>
+            <tr><td><strong>Altitud (m)</strong></td><td class="mono">altitude</td><td style="color:var(--success)">Sí</td><td class="muted">Elevación WGS84</td></tr>
+            <tr><td><strong>Velocidad (km/h)</strong></td><td class="mono">speed_kmh</td><td style="color:var(--success)">Sí</td><td class="muted">Velocidad calculada en km/h</td></tr>
+            <tr><td><strong>Velocidad (m/s)</strong></td><td class="mono">speed_ms</td><td class="muted">No</td><td class="muted">Velocidad cruda en m/s</td></tr>
+            <tr><td><strong>Rumbo / Dirección (°)</strong></td><td class="mono">bearing</td><td style="color:var(--success)">Sí</td><td class="muted">Ángulo 0° – 360°</td></tr>
+            <tr><td><strong>Precisión horizontal (m)</strong></td><td class="mono">accuracy</td><td style="color:var(--success)">Sí</td><td class="muted">Radio estimado de error en metros</td></tr>
+            <tr><td><strong>Precisión vertical (m)</strong></td><td class="mono">vertical_accuracy</td><td class="muted">No</td><td class="muted">Error de altitud (o null)</td></tr>
+            <tr><td><strong>Fecha/Hora ISO 8601</strong></td><td class="mono">timestamp</td><td style="color:var(--success)">Sí</td><td class="muted">Fecha UTC estándar</td></tr>
+            <tr><td><strong>Timestamp Unix (ms)</strong></td><td class="mono">epoch_ms</td><td class="muted">No</td><td class="muted">Milisegundos desde 1970 UTC</td></tr>
+            <tr><td><strong>Proveedor GPS</strong></td><td class="mono">provider</td><td style="color:var(--success)">Sí</td><td class="muted">gps o network</td></tr>
+            <tr><td><strong>Satélites en uso</strong></td><td class="mono">satellites_used</td><td style="color:var(--success)">Sí</td><td class="muted">Satélites usados en el fix</td></tr>
+            <tr><td><strong>Satélites visibles</strong></td><td class="mono">satellites_visible</td><td class="muted">No</td><td class="muted">Satélites detectados en el cielo</td></tr>
+            <tr><td><strong>Nivel de batería (%)</strong></td><td class="mono">battery</td><td class="muted">No</td><td class="muted">Carga actual del teléfono</td></tr>
+            <tr><td><strong>ID del dispositivo</strong></td><td class="mono">device_id</td><td style="color:var(--success)">Sí</td><td class="muted">Identificador editable</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="simulador" class="card">
+      <h2>4. Simulador interactivo del compositor de paquetes</h2>
+      <p class="muted">Activa/desactiva elementos, renombra cualquier clave y cambia el formato para ver el paquete exacto que genera <code>PayloadComposer.kt</code>.</p>
+
+      <div class="fmt-row">
+        <span class="muted small"><strong>Formato:</strong></span>
+        <button data-fmt="JSON" class="fmt-btn active">JSON</button>
+        <button data-fmt="QUERY" class="fmt-btn">Parámetros URL</button>
+        <button data-fmt="KML" class="fmt-btn">KML (Google Earth)</button>
+      </div>
+
+      <div class="grid-2">
+        <div id="sim-fields"></div>
+        <div>
+          <div class="row-between small">
+            <strong style="color:var(--primary)">Paquete que saldrá hacia tu API</strong>
+            <span id="sim-ctype" class="mono muted">application/json</span>
+          </div>
+          <pre id="sim-output"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="previsualizacion" class="card">
+      <h2>5. ¿Dónde se previsualizan los datos dentro de la aplicación?</h2>
+      <div class="grid-2 small">
+        <div class="subcard">
+          <strong style="color:var(--primary)">A. Monitor GPS (Telemetría en vivo)</strong>
+          <p class="muted" style="margin-top:6px">Coordenadas (decimal y DMS), velocidad, altitud, rumbo, precisión, satélites, proveedor, batería, hora del fix y contadores de envíos.</p>
+        </div>
+        <div class="subcard">
+          <strong style="color:var(--success)">B. Config API → Vista previa en vivo</strong>
+          <p class="muted" style="margin-top:6px">Muestra el JSON, cadena URL o KML exacto antes de enviarlo (con datos de ejemplo si aún no hay señal GPS y datos reales en cuanto hay fix).</p>
+        </div>
+        <div class="subcard">
+          <strong style="color:var(--chart-2)">C. Earth &amp; Logs → Trayectoria 2D local</strong>
+          <p class="muted" style="margin-top:6px">Lienzo 2D sin internet que dibuja tu ruta reciente (hasta 2,000 puntos): inicio en ámbar, línea azul y posición actual en verde.</p>
+        </div>
+        <div class="subcard">
+          <strong style="color:var(--warning)">D. Earth &amp; Logs → Historial de envíos</strong>
+          <p class="muted" style="margin-top:6px">Últimos 80 envíos HTTP con código de estado y latencia; al tocar cualquiera ves el payload enviado y la respuesta del servidor.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="extras-earth" class="card">
+      <h2>6. Transparencia total: botones de Google Earth y extras agregados</h2>
+      <div class="stack small">
+        <div class="subcard warn">
+          <div class="row-between"><strong>1. Botones "Ubicar posición actual en Google Earth" / "Google Earth"</strong><span class="badge badge-warn">Extra añadido</span></div>
+          <p class="muted">Atajo local para abrir tu coordenada actual en Google Earth (app o web) sin pasar por tu API. No envía nada a ningún servidor hasta que tú lo tocas.</p>
+        </div>
+        <div class="subcard warn">
+          <div class="row-between"><strong>2. Botón "Exportar .KML" y formato "KML (Google Earth)"</strong><span class="badge badge-warn">Extra añadido</span></div>
+          <p class="muted">Genera un archivo <code>.kml</code> temporal con tu ruta y pin actual para abrirlo directo en Google Earth, o envía XML KML a tu API si eliges ese formato.</p>
+        </div>
+        <div class="subcard">
+          <div class="row-between"><strong>3. Lienzo 2D de trayectoria local</strong><span class="badge badge-warn">Extra añadido</span></div>
+          <p class="muted">Dibuja localmente la silueta del recorrido sin usar internet ni claves de mapas para confirmar que el GPS está registrando movimiento.</p>
+        </div>
+        <div class="subcard">
+          <div class="row-between"><strong>4. URL de prueba <code>https://httpbin.org/post</code> y botones de prueba</strong><span class="badge badge-warn">Extra de pruebas</span></div>
+          <p class="muted">Servidor público de pruebas que solo devuelve eco de tu envío. Debes reemplazarla por tu propia API en producción.</p>
+        </div>
+        <div class="subcard">
+          <div class="row-between"><strong>5. Batería %, ID del dispositivo e inicio al encender</strong><span class="badge badge-warn">Extra opcional</span></div>
+          <p class="muted">Batería % e inicio al encender vienen desactivados por defecto; todos los campos se pueden activar o apagar en Config API.</p>
+        </div>
+        <div class="subcard">
+          <div class="row-between"><strong>6. Historial expandible de logs HTTP</strong><span class="badge badge-warn">Extra de depuración</span></div>
+          <p class="muted">Almacena en memoria los últimos 80 envíos y respuestas de tu servidor para depurar errores HTTP.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const sample = {
+      latitude: 4.7109886,
+      longitude: -74.072092,
+      altitude: 2640.5,
+      speed_kmh: 36.0,
+      bearing: 142.0,
+      accuracy: 4.2,
+      timestamp: "2026-12-31T12:45:00Z",
+      satellites_used: 12,
+      battery: 84,
+      device_id: "android-gps-01"
+    };
+    const fields = [
+      { id: "latitude", label: "Latitud", key: "latitude", on: true },
+      { id: "longitude", label: "Longitud", key: "longitude", on: true },
+      { id: "altitude", label: "Altitud (m)", key: "altitude", on: true },
+      { id: "speed_kmh", label: "Velocidad (km/h)", key: "speed_kmh", on: true },
+      { id: "bearing", label: "Rumbo (°)", key: "bearing", on: true },
+      { id: "accuracy", label: "Precisión (m)", key: "accuracy", on: true },
+      { id: "timestamp", label: "Fecha ISO", key: "timestamp", on: true },
+      { id: "satellites_used", label: "Satélites en uso", key: "satellites_used", on: true },
+      { id: "battery", label: "Batería (%)", key: "battery", on: false },
+      { id: "device_id", label: "ID dispositivo", key: "device_id", on: true }
+    ];
+    let currentFormat = "JSON";
+
+    function renderFields() {
+      const container = document.getElementById("sim-fields");
+      container.innerHTML = "";
+      fields.forEach((f, idx) => {
+        const row = document.createElement("div");
+        row.className = "sim-row";
+        row.innerHTML = `
+          <input type="checkbox" ${f.on ? "checked" : ""} data-idx="${idx}" class="sim-chk" />
+          <span style="width:115px;flex-shrink:0;font-size:12px;font-weight:600">${f.label}</span>
+          <input type="text" value="${f.key}" data-idx="${idx}" class="sim-key" />
+        `;
+        container.appendChild(row);
+      });
+      container.querySelectorAll(".sim-chk").forEach(el => {
+        el.addEventListener("change", (e) => {
+          fields[Number(e.target.dataset.idx)].on = e.target.checked;
+          renderOutput();
+        });
+      });
+      container.querySelectorAll(".sim-key").forEach(el => {
+        el.addEventListener("input", (e) => {
+          fields[Number(e.target.dataset.idx)].key = e.target.value.trim() || fields[Number(e.target.dataset.idx)].id;
+          renderOutput();
+        });
+      });
+    }
+
+    function escapeXml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderOutput() {
+      const out = document.getElementById("sim-output");
+      const ctype = document.getElementById("sim-ctype");
+      const active = fields.filter(f => f.on);
+      if (currentFormat === "JSON") {
+        ctype.textContent = "application/json";
+        const obj = {};
+        active.forEach(f => { obj[f.key] = sample[f.id]; });
+        out.textContent = JSON.stringify(obj, null, 2);
+      } else if (currentFormat === "QUERY") {
+        ctype.textContent = "URL query / form-urlencoded";
+        const q = active.map(f => `${encodeURIComponent(f.key)}=${encodeURIComponent(sample[f.id])}`).join("&");
+        out.textContent = `https://tu-api.com/gps?${q}`;
+      } else {
+        ctype.textContent = "application/vnd.google-earth.kml+xml";
+        const ext = active.map(f => `        <Data name="${escapeXml(f.key)}">\n          <value>${escapeXml(sample[f.id])}</value>\n        </Data>`).join("\n");
+        out.textContent = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n  <Document>\n    <Placemark>\n      <name>${escapeXml(sample.device_id)}</name>\n      <ExtendedData>\n${ext}\n      </ExtendedData>\n      <Point>\n        <coordinates>${sample.longitude},${sample.latitude},${sample.altitude}</coordinates>\n      </Point>\n    </Placemark>\n  </Document>\n</kml>`;
+      }
+    }
+
+    document.querySelectorAll(".fmt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentFormat = btn.dataset.fmt;
+        document.querySelectorAll(".fmt-btn").forEach(b => b.classList.toggle("active", b.dataset.fmt === currentFormat));
+        renderOutput();
+      });
+    });
+
+    renderFields();
+    renderOutput();
+  </script>
+</body>
+</html>
